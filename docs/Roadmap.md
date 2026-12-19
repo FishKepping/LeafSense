@@ -66,3 +66,7 @@ After the thermal/ROI installation path is stable:
 ## Intelligence phase
 
 AI or predictive assistance is a future layer, not part of Milestone 3.0. It may provide trend prediction, anomaly detection, or bounded recommendations after trustworthy data collection and safe deterministic controls exist. No autonomous model may bypass availability checks, limits, cooldowns, or manual override.
+
+## LeafSense Vision planning
+
+[Vision planning documents](vision/README.md) describe a parallel, independently versioned camera module for Astrophytum flower monitoring. The [Vision milestones](vision/Roadmap.md) begin with camera coverage trials. The thermal Home Assistant release candidate remains the immediate thermal priority.
