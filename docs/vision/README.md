@@ -1,6 +1,8 @@
 # LeafSense Vision
 
-**Planning only.** Vision is a visible-light monitoring module alongside [LeafSense Thermal](../../README.md). Its first job is to catch open Astrophytum flowers for cross-pollination. A daily report should show which plants opened, including flowers that closed before the report. Monitoring does not depend on thermal hardware.
+**0.1 in progress.** Start with the [camera commissioning kit](../../vision/README.md). Firmware compilation and synthetic checks have passed. The mounted camera trial and photographic evidence are still outstanding.
+
+Vision is a visible-light monitoring module alongside [LeafSense Thermal](../../README.md). Its first job is to catch open Astrophytum flowers for cross-pollination. A daily report should show which plants opened, including flowers that closed before the report. Monitoring does not depend on thermal hardware.
 
 Start with one corner-mounted Seeed Studio XIAO ESP32S3 Sense in a grow tent. Collect photographs locally on a Raspberry Pi 5 running Home Assistant OS. Support all Astrophytum species and hybrids, including asterias, myriostigma, capricorne, ornatum, coahuilense and caput-medusae, across flower colours. Aim for balanced precision and recall. Verify the field of view before promising coverage.
 

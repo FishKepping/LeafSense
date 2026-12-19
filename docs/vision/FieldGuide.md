@@ -4,6 +4,8 @@ The first experiment is whether a 30 mm open flower is recognisable across the t
 
 ## Vision 0.1 field test
 
+Use the [commissioning kit](../../vision/README.md) and keep a private [trial record](../../vision/field/Trial.md) for each setup.
+
 1. Record the actual Seeed Studio XIAO ESP32S3 Sense board and sensor markings, firmware version, lens, orientation and available controls. Verify the matching pin map before configuration. Use permanent USB power and 2.4 GHz Wi-Fi. Start with [ESPHome snapshot and stream modes](https://esphome.io/components/esp32_camera_web_server/). Document measured failures before changing firmware.
 2. Mount one camera on a rigid adjustable corner bracket looking across the 1500 × 600 mm tray. Measure actual height above crowns (roughly 300 mm clearance). Record light fixture obstruction and blind areas below the lens. Photograph the layout of about 50 plants, 30–90 mm across in 70 or 90 mm square pots.
 3. Under the timed white full-spectrum LEDs capture native JPEGs at several exposures, orientations and supported resolutions. Check focus, colour, blur, clipped whites and reflections near light transitions and mid-cycle. Log bytes, capture latency and failures with and without live view.

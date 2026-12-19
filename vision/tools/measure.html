@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Measure a target · LeafSense Vision</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: auto; padding: 1.5rem; max-width: 85rem; background: #f5f7f3; color: #172f28; font: 1rem/1.45 system-ui, sans-serif }
+  header, nav { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1rem }
+  header { justify-content: space-between; border-bottom: 1px solid #c3d3c9; padding-bottom: 1rem }
+  h1 { margin: 0; font-size: 1.6rem; font-weight: 600 }
+  strong { font-size: .8rem; text-transform: uppercase; letter-spacing: .12em; color: #296349 }
+  input { font: inherit; max-width: 100% }
+  button, select, ::file-selector-button {
+    font: inherit; background: white; color: inherit; border: 1px solid #a9bdaf;
+    border-radius: .4rem; padding: .45rem .8rem; cursor: pointer
+  }
+  ::file-selector-button { background: #17533e; color: white; margin-right: .7rem }
+  :disabled { cursor: default; opacity: .55 }
+  :focus-visible { outline: 3px solid #3076ab; outline-offset: 2px }
+  output { margin-left: auto; font: 600 1.05rem ui-monospace, monospace; white-space: pre-wrap }
+  #details { overflow-wrap: anywhere }
+  #step { font-weight: 600; color: #17533e; margin: .7rem 0 }
+  #viewport { height: 62vh; min-height: 15rem; overflow: auto; background: #12201e; border-radius: .4rem }
+  #scene { position: relative; margin: auto }
+  canvas { width: 100%; height: 100%; display: block; cursor: crosshair }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+  svg > * { filter: drop-shadow(0 0 1px black) }
+  small { display: block; margin-top: .5rem; color: #39584d }
+</style>
+<main>
+  <header>
+    <div><strong>LeafSense Vision · 0.1</strong><h1>Measure a 30 mm target</h1></div>
+    <input type="file" id="file" accept="image/jpeg" aria-label="Open an original JPEG">
+  </header>
+  <p id="details" role="status">Open an original camera JPEG. The photo stays on this device.</p>
+  <section id="workbench" hidden>
+    <nav aria-label="Measurement controls">
+      <label>Zoom <select id="zoom">
+        <option value="0">Fit</option><option value="1">1×</option><option value="2">2×</option>
+        <option value="4">4×</option><option value="8">8×</option><option value="16">16×</option>
+      </select></label>
+      <button id="undo">Undo</button><button id="clear">Clear</button>
+      <output id="results" aria-label="Axis lengths in original pixels"></output>
+    </nav>
+    <p id="step" role="status"></p>
+    <div id="viewport" tabindex="0" role="group" aria-label="Photo measurement" aria-describedby="step help">
+      <div id="scene">
+        <canvas id="photo">Original photo</canvas>
+        <svg id="marks" aria-hidden="true"></svg>
+      </div>
+    </div>
+    <small id="help">Click opposite edges along the longest diameter (A), then the shortest (B).
+      Scroll to pan. Zoom centres on the last point. Undo to refine a point.
+      With the photo focused, use arrow keys to aim, Shift for ten pixels and Enter to place.
+      Record both lengths before clearing or changing photos.</small>
+  </section>
+</main>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const viewport = byId("viewport"), scene = byId("scene"), photo = byId("photo");
+const zoom = byId("zoom"), marks = byId("marks"), undo = byId("undo"), clearButton = byId("clear");
+const points = [];
+let cursor = null, generation = 0;
+
+function lengthAt(i) {
+  const a = points[i], b = points[i + 1];
+  return b ? Math.hypot(a.x - b.x, a.y - b.y).toFixed(1) + " px" : "—";
+}
+
+function draw() {
+  const box = photo.getBoundingClientRect();
+  const x = p => p.x * box.width / photo.width;
+  const y = p => p.y * box.height / photo.height;
+  marks.replaceChildren();
+  function mark(tag, attrs) {
+    const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
+    marks.append(element);
+  }
+  points.forEach((p, i) => {
+    const stroke = i < 2 ? "#65f6fa" : "#ffca57";
+    const first = points[i - 1];
+    if (i % 2) mark("line", { x1: x(first), y1: y(first), x2: x(p), y2: y(p), stroke });
+    mark("circle", { cx: x(p), cy: y(p), r: 4, fill: "none", stroke, "stroke-width": 2 });
+  });
+  if (cursor) {
+    mark("path", { d: `M${x(cursor)} ${y(cursor)} m-10 0h20m-10 -10v20`, stroke: "white" });
+  }
+  byId("results").textContent = `A  ${lengthAt(0)}    B  ${lengthAt(2)}`;
+  byId("step").textContent = [
+    "1 / 4   Axis A · Select the first edge.", "2 / 4   Axis A · Select the opposite edge.",
+    "3 / 4   Axis B · Select the first edge.", "4 / 4   Axis B · Select the opposite edge.",
+    "Both axes measured. Clear to measure another target."
+  ][points.length];
+  undo.disabled = clearButton.disabled = !points.length;
+}
+
+function centre(p) {
+  viewport.scrollLeft = p.x * scene.clientWidth / photo.width - viewport.clientWidth / 2;
+  viewport.scrollTop = p.y * scene.clientHeight / photo.height - viewport.clientHeight / 2;
+}
+
+function layout() {
+  if (byId("workbench").hidden) return;
+  // Fit before accounting for any scroll bars left by a previous zoom.
+  const scale = Number(zoom.value) || Math.min(viewport.offsetWidth / photo.width,
+                                              viewport.offsetHeight / photo.height, 1);
+  scene.style.width = Math.max(1, Math.floor(photo.width * scale)) + "px";
+  scene.style.height = Math.max(1, Math.floor(photo.height * scale)) + "px";
+  photo.style.imageRendering = scale > 1 ? "pixelated" : "auto";
+  centre(cursor || points.at(-1) || { x: photo.width / 2, y: photo.height / 2 });
+  draw();
+}
+
+function place(p) {
+  if (points.length === 4) return;
+  points.push(p);
+  cursor = null;
+  draw();
+}
+
+photo.onclick = event => {
+  const box = photo.getBoundingClientRect();
+  place({ x: (event.clientX - box.left) * photo.width / box.width,
+          y: (event.clientY - box.top) * photo.height / box.height });
+};
+viewport.onkeydown = event => {
+  if (points.length === 4) return;
+  if (event.key === "Enter" && cursor) return place(cursor);
+  const delta = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+  if (!delta) return;
+  event.preventDefault();
+  const start = cursor || points.at(-1) || { x: photo.width / 2, y: photo.height / 2 };
+  const step = event.shiftKey ? 10 : 1;
+  cursor = { x: Math.max(0, Math.min(photo.width, start.x + delta[0] * step)),
+             y: Math.max(0, Math.min(photo.height, start.y + delta[1] * step)) };
+  centre(cursor);
+  draw();
+};
+undo.onclick = () => { cursor = points.pop(); draw(); };
+clearButton.onclick = () => { points.length = 0; cursor = null; draw(); };
+zoom.onchange = layout;
+new ResizeObserver(layout).observe(viewport);
+
+byId("file").onchange = async event => {
+  const current = ++generation;
+  const file = event.target.files[0];
+  const details = byId("details");
+  byId("workbench").hidden = true;
+  points.length = 0;
+  cursor = null;
+  zoom.value = "0";
+  details.textContent = file ? "Opening photo…" : "Choose a JPEG.";
+  if (!file) return;
+  let bitmap;
+  try {
+    const signature = new Uint8Array(await file.slice(0, 3).arrayBuffer());
+    if (signature[0] !== 255 || signature[1] !== 216 || signature[2] !== 255) throw Error();
+    bitmap = await createImageBitmap(file);
+    if (current !== generation) return;
+    photo.width = bitmap.width;
+    photo.height = bitmap.height;
+    photo.getContext("2d").drawImage(bitmap, 0, 0);
+    details.textContent = `${file.name} · ${photo.width} × ${photo.height} px`;
+    byId("workbench").hidden = false;
+    layout();
+  } catch {
+    if (current === generation) details.textContent = "Could not open this image. Choose an original JPEG.";
+  } finally {
+    bitmap?.close();
+  }
+};
+</script>
+</html>

@@ -1,8 +1,10 @@
 # Vision delivery plan
 
-All milestones are planned. Deploy incrementally from 0.2. At 0.3 verify the collection lookup contract against a test installation. If the API is unavailable, ship manual assignment for evaluation and report lookup as blocked. Writes remain out of scope until 0.7.
+Camera trials are in progress. Deploy incrementally from 0.2. At 0.3 verify the collection lookup contract against a test installation. If the API is unavailable, ship manual assignment for evaluation and report lookup as blocked. Writes remain out of scope until 0.7.
 
-## Vision 0.1 — Camera bring-up
+## Vision 0.1 — Camera bring-up and physical coverage validation
+
+**In progress.** The [ESPHome configuration and trial tools](../../vision/README.md) are available. Complete the [physical trial record](../../vision/field/Trial.md) before deciding how many cameras are needed.
 
 **Objective** — Establish that the existing camera hardware is suitable.
 - ESPHome configuration.

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeafSense Vision 0.1 · 30 mm flower targets</title>
+<style>
+  @page { size: A4 portrait; margin: 12mm 13mm; }
+  body { width: 184mm; margin: 0 auto; font: 10pt/1.4 Arial, sans-serif; color: #18392e; }
+  @media screen {
+    html { background: #e8efec; }
+    body { padding: 12mm 13mm; background: white; }
+  }
+  header { display: flex; align-items: baseline; justify-content: space-between; }
+  h1 { margin: 0; font-size: 21pt; letter-spacing: -0.6pt; }
+  small { font-weight: bold; letter-spacing: 1pt; text-transform: uppercase; }
+  p { margin: 2mm 0; }
+  svg { display: block; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  text { fill: #18392e; font: bold 3.6px Arial, sans-serif; }
+</style>
+<header>
+  <h1>30 mm flower targets</h1>
+  <small>LeafSense Vision · 0.1</small>
+</header>
+<p>Print in colour on matte white A4 paper at <b>100% / actual size</b>. Turn off page fitting, headers and footers.
+Measure between the end ticks below. If the span differs from 100 mm, correct the scale and reprint.</p>
+
+<svg xmlns="http://www.w3.org/2000/svg" width="184mm" height="228mm" viewBox="0 0 184 228"
+     role="img" aria-label="100 mm ruler and four 30 mm discs per colour in six rows">
+  <!-- Each SVG unit is 1 mm at actual size. The dashed stroke lies outside the disc. -->
+  <defs>
+    <g id="disc">
+      <circle r="15"/>
+      <circle r="15.125" fill="none" stroke="#58645f" stroke-width=".25" stroke-dasharray="1 .8"/>
+    </g>
+    <g id="row">
+      <use href="#disc" x="46"/>
+      <use href="#disc" x="86"/>
+      <use href="#disc" x="126"/>
+      <use href="#disc" x="166"/>
+    </g>
+  </defs>
+  <text x="0" y="7.3">Scale check</text>
+  <path d="M31 6h100 M31 3v6 M81 4v4 M131 3v6" stroke="#18392e" stroke-width=".35"/>
+  <text x="136" y="7.3">100 mm</text>
+
+  <text y="31">Yellow</text> <use href="#row" y="30" fill="#ffdc20"/>
+  <text y="67">Cream</text> <use href="#row" y="66" fill="#fff0c2"/>
+  <text y="103">White</text> <use href="#row" y="102" fill="#ffffff"/>
+  <text y="139">Pink</text> <use href="#row" y="138" fill="#ed83b2"/>
+  <text y="175">Red</text> <use href="#row" y="174" fill="#ce253a"/>
+  <text y="211">Orange</text> <use href="#row" y="210" fill="#ff8021"/>
+</svg>
+
+<p>Cut along the <b>inside edge</b> of each dashed circle. Leave all marks on the scrap. Verify a 30 mm diameter
+in both directions. Place discs flat at crown height and rotate each colour through every test position.</p>
+</html>

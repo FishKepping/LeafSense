@@ -6,6 +6,10 @@ The format is based on Keep a Changelog principles. The project has not yet made
 
 ## [Unreleased]
 
+### Vision 0.1 camera trial
+
+- Added a standalone XIAO ESP32S3 Sense ESPHome configuration, JPEG trial logger, printable 30 mm targets and offline coverage review tools. Physical validation remains open.
+
 ### Milestone 3.0 Alpha checkpoint
 
 - Demonstrated live AMG8833 thermal rendering in Home Assistant.

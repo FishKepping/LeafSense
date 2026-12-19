@@ -112,6 +112,8 @@ Contributions, hardware testing, and documentation improvements are welcome. Rea
 
 LeafSense is released under the [MIT License](LICENSE).
 
-## LeafSense Vision planning
+## LeafSense Vision
+
+Start the [Vision 0.1 camera trial](vision/README.md) to check the XIAO ESP32S3 Sense and measure 30 mm targets across the tray. Physical coverage remains unverified.
 
 [Vision planning documents](docs/vision/README.md) describe a parallel, independently versioned camera module for Astrophytum flower monitoring. The [Vision milestones](docs/vision/Roadmap.md) begin with camera coverage trials. The thermal Home Assistant release candidate remains the immediate thermal priority.
