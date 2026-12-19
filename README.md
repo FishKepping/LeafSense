@@ -111,3 +111,7 @@ For Ninja or another single-configuration generator, omit `-C Debug` from `ctest
 Contributions, hardware testing, and documentation improvements are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 
 LeafSense is released under the [MIT License](LICENSE).
+
+## LeafSense Vision planning
+
+[Vision planning documents](docs/vision/README.md) describe a parallel, independently versioned camera module for Astrophytum flower monitoring. The [Vision milestones](docs/vision/Roadmap.md) begin with camera coverage trials. The thermal Home Assistant release candidate remains the immediate thermal priority.
