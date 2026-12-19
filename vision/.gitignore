@@ -1,0 +1,9 @@
+# Keep commissioning evidence local, including private run sheets.
+private/
+*.jpg
+*.jpeg
+*.JPG
+*.JPEG
+secrets.yaml
+.esphome/
+__pycache__/

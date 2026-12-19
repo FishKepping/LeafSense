@@ -1,0 +1,33 @@
+name: Vision camera
+on:
+  push:
+    paths: ["vision/**", ".github/workflows/vision-camera.yml"]
+  pull_request:
+    paths: ["vision/**", ".github/workflows/vision-camera.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: vision
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: vision
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements.txt esphome==2026.12.1
+      - run: python -m unittest discover -s tests -v
+      - name: Build XIAO firmware with temporary test values
+        run: |
+          cd cameras/esphome
+          sed "s|GENERATE_YOUR_32_BYTE_BASE64_KEY|$(openssl rand -base64 32)|" secrets.yaml.example > secrets.yaml
+          esphome config leafsense-vision.yaml > /dev/null
+          esphome compile leafsense-vision.yaml

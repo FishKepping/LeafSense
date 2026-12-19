@@ -1,0 +1,123 @@
+# Vision 0.1 bench configuration for Seeed Studio XIAO ESP32S3 Sense.
+# HTTP serves images without authentication. Isolate the camera before power-up.
+substitutions:
+  device_name: leafsense-vision
+  frame_size: "800x600"
+  quality: "10"
+  flip: "false"
+  mirror: "false"
+  exposure: "0"
+
+esphome:
+  name: ${device_name}
+  friendly_name: LeafSense Vision
+  on_boot:
+    priority: -100
+    then:
+      - lambda: |-
+          const auto *sensor = esp_camera_sensor_get();
+          if (sensor == nullptr || id(tray_camera).is_failed()) {
+            ESP_LOGE("vision", "Camera setup failed. Check module and PSRAM logs.");
+            return;
+          }
+          const unsigned pid = sensor->id.PID;
+          const char *model = "unknown";
+          switch (pid) {
+            case 0x0026: model = "OV2640"; break;
+            case 0x3660: model = "OV3660"; break;
+            case 0x5640: model = "OV5640"; break;
+          }
+          ESP_LOGI("vision", "Camera PID 0x%04X (%s), requested ${frame_size}", pid, model);
+
+esp32:
+  board: seeed_xiao_esp32s3
+  flash_size: 8MB
+  framework:
+    type: esp-idf
+
+logger:
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  power_save_mode: none
+
+api:
+  encryption:
+    key: !secret vision_api_key
+  reboot_timeout: 0s  # HTTP-only trials can run without a connected API client.
+
+ota:
+  - platform: esphome
+    encryption:  # Inherit the encrypted API key.
+
+psram:
+  mode: octal
+  speed: 80MHz
+
+i2c:
+  id: camera_bus
+  sda: GPIO40
+  scl: GPIO39
+  scan: false
+
+esp32_camera:
+  id: tray_camera
+  name: Tray
+  external_clock:
+    pin: GPIO10
+    frequency: 20MHz
+  i2c_id: camera_bus
+  # D0 through D7 on the Sense expansion board, in bus order.
+  data_pins: [GPIO15, GPIO17, GPIO18, GPIO16, GPIO14, GPIO12, GPIO11, GPIO48]
+  vsync_pin: GPIO38
+  href_pin: GPIO47
+  pixel_clock_pin: GPIO13
+  resolution: ${frame_size}
+  pixel_format: jpeg
+  jpeg_quality: ${quality}
+  max_framerate: 2 fps
+  idle_framerate: 0.1 fps
+  capture_delay: 500ms
+  vertical_flip: ${flip}
+  horizontal_mirror: ${mirror}
+  aec_mode: auto
+  ae_level: ${exposure}
+  wb_mode: auto
+
+esp32_camera_web_server:
+  - port: 8080
+    mode: stream
+  - port: 8081
+    mode: snapshot
+
+number:
+  - platform: template
+    name: Exposure compensation
+    min_value: -2
+    max_value: 2
+    step: 1
+    initial_value: ${exposure}
+    optimistic: true
+    set_action:
+      - lambda: |-
+          if (!id(tray_camera).is_failed() && esp_camera_sensor_get() != nullptr) {
+            id(tray_camera).set_ae_level(static_cast<int>(x));
+            id(tray_camera).update_camera_parameters();
+          }
+
+sensor:
+  - platform: wifi_signal
+    name: Wi-Fi signal
+    update_interval: 30s
+  - platform: uptime
+    name: Uptime
+    update_interval: 30s
+
+text_sensor:
+  - platform: version
+    name: ESPHome version
+
+button:
+  - platform: restart
+    name: Restart
